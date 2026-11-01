@@ -1,591 +1,582 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AFRONTA Fact-Check | Verificador de Noticias e Imágenes</title>
-    
-    <!-- Identificador Único de App PWA (Permite instalar múltiples apps independientes en el mismo dominio de GitHub) -->
-    <link rel="manifest" href='data:application/manifest+json,{"name":"AFRONTA Fact-Check","short_name":"AFRONTA","id":"afronta-factcheck-app","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#b91c1c"}'>
-    
-    <!-- Soporte PWA para iOS Safari y Android Chrome -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <meta name="apple-mobile-web-app-title" content="AFRONTA Fact-Check">
-    <meta name="theme-color" content="#b91c1c">
-    <meta name="mobile-web-app-capable" content="yes">
+<meta charset="utf-8">
+<!-- Identificador único de app PWA (permite instalar múltiples apps independientes en el mismo dominio) -->
+<link rel="manifest" href='data:application/manifest+json,{"name":"AFRONTA Verifícalo","short_name":"Verifícalo","id":"proyectoafronta_verificacion_app_v2","start_url":"./index.html?app=verificacion","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#b91c1c"}'>
 
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome para iconos -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Soporte PWA para iOS Safari y Android Chrome -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Verifícalo AFRONTA">
+<meta name="theme-color" content="#b91c1c">
+<meta name="mobile-web-app-capable" content="yes">
 
-    <style>
-        .active-tab {
-            border-bottom: 3px solid #b91c1c;
-            color: #b91c1c;
-            font-weight: 600;
-            background-color: #fef2f2;
-        }
-        .logo-img {
-            max-height: 52px;
-            object-fit: contain;
-            filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05));
-        }
-        .lang-btn.active {
-            background-color: #b91c1c;
-            color: #ffffff;
-            font-weight: 700;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-        }
-        .btn-interact {
-            transition: all 0.15s ease-in-out;
-        }
-        .btn-interact:active {
-            transform: scale(0.98);
-        }
-    </style>
-</head>
-<body class="bg-gray-50 min-h-screen flex flex-col justify-between font-sans text-gray-800">
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- FontAwesome para iconos -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Header Principal -->
-    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="bg-gradient-to-br from-red-700 to-red-800 text-white p-2.5 rounded-xl shadow-sm">
-                    <i class="fa-solid fa-shield-halved text-2xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl font-extrabold text-gray-900 leading-tight tracking-tight">AFRONTA Fact-Check</h1>
-                    <p id="txt-subtitle" class="text-xs text-gray-500 font-medium">Verificador de Noticias e Imágenes • UAB / GRAFO</p>
-                </div>
+<style>
+    .active-tab {
+        border-bottom: 3px solid #b91c1c;
+        color: #b91c1c;
+        font-weight: 600;
+        background-color: #fef2f2;
+    }
+    .logo-img {
+        max-height: 52px;
+        object-fit: contain;
+        filter: drop-shadow(0 1px 1px rgba(0,0,0,0.05));
+    }
+    .lang-btn.active {
+        background-color: #b91c1c;
+        color: #ffffff;
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .btn-interact {
+        transition: all 0.15s ease-in-out;
+    }
+    .btn-interact:active {
+        transform: scale(0.98);
+    }
+</style>
+
+
+<!-- Encabezado principal -->
+<header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-br from-red-700 to-red-800 text-white p-2.5 rounded-xl shadow-sm">
+                <i class="fa-solid fa-shield-halved text-2xl"></i>
             </div>
-
-            <div class="flex items-center gap-2">
-                <!-- Selector de Idiomas -->
-                <div class="bg-gray-100 p-1 rounded-lg border border-gray-200 flex text-xs font-medium">
-                    <button id="btn-lang-es" onclick="setLanguage('es')" class="lang-btn active px-2.5 py-1 rounded-md btn-interact">ES</button>
-                    <button id="btn-lang-cat" onclick="setLanguage('cat')" class="lang-btn px-2.5 py-1 text-gray-600 hover:text-gray-900 rounded-md btn-interact">CAT</button>
-                </div>
-
-                <!-- Botón Instalar App -->
-                <button onclick="toggleModal('install-modal')" class="bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 btn-interact shadow-xs">
-                    <i class="fa-solid fa-mobile-screen-button"></i> <span id="txt-btn-install">Instalar App</span>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <!-- Contenido Principal -->
-    <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-grow">
-        
-        <!-- Pestañas de Navegación -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
-            <div class="flex border-b border-gray-200 text-sm text-center bg-gray-50/50">
-                <button onclick="switchTab('text-search')" id="tab-text-search" class="flex-1 py-3.5 px-2 active-tab btn-interact flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-magnifying-glass text-base"></i> <span id="txt-tab-text">Verificador Texto / Link</span>
-                </button>
-                <button onclick="switchTab('image-search')" id="tab-image-search" class="flex-1 py-3.5 px-2 text-gray-500 hover:text-gray-700 btn-interact flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-image text-base"></i> <span id="txt-tab-image">Búsqueda de Imágenes</span>
-                </button>
-                <button onclick="switchTab('sources')" id="tab-sources" class="flex-1 py-3.5 px-2 text-gray-500 hover:text-gray-700 btn-interact flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-list-check text-base"></i> <span id="txt-tab-sources">Verificadores</span>
-                </button>
-            </div>
-
-            <!-- SECCIÓN 1: Búsqueda de Texto o Enlace -->
-            <div id="sec-text-search" class="p-5 md:p-6">
-                <label for="text-input" id="txt-label-text" class="block text-sm font-semibold text-gray-700 mb-2">
-                    Copia y pega la noticia, titular, fragmento de texto o enlace a verificar:
-                </label>
-                
-                <div class="relative">
-                    <textarea id="text-input" rows="3" class="w-full border border-gray-300 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition shadow-xs" placeholder="Ejemplo: 'Sanidad prohíbe el uso de...' o pega un enlace https://..."></textarea>
-                    
-                    <div class="absolute bottom-2.5 right-2.5 flex gap-1.5">
-                        <button onclick="pasteClipboard('text-input')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-lg px-2.5 py-1 flex items-center gap-1 btn-interact shadow-xs" title="Pegar texto copiado">
-                            <i class="fa-regular fa-clipboard"></i> <span id="txt-btn-paste-1">Pegar</span>
-                        </button>
-                        <button onclick="clearInput('text-input')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 border border-gray-300 rounded-lg px-2.5 py-1 flex items-center gap-1 btn-interact" title="Limpiar caja de texto">
-                            <i class="fa-solid fa-xmark"></i> <span id="txt-btn-clear-1">Borrar</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Botones de Ejemplo Rápido -->
-                <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                    <span id="txt-try-sample" class="font-medium text-gray-400">Prueba rápida:</span>
-                    <button onclick="setSampleText('vacunas')" class="bg-gray-50 hover:bg-red-50 hover:text-red-700 border border-gray-200 rounded-full px-2.5 py-0.5 text-[11px] transition">
-                        <i class="fa-solid fa-vial text-[10px] mr-1"></i> <span id="txt-sample-1">Ejemplo Salud</span>
-                    </button>
-                    <button onclick="setSampleText('clima')" class="bg-gray-50 hover:bg-red-50 hover:text-red-700 border border-gray-200 rounded-full px-2.5 py-0.5 text-[11px] transition">
-                        <i class="fa-solid fa-cloud-sun-rain text-[10px] mr-1"></i> <span id="txt-sample-2">Ejemplo Clima</span>
-                    </button>
-                </div>
-
-                <!-- Botón Principal Adaptable por Idioma -->
-                <div class="mt-5">
-                    <button id="btn-main-search" onclick="searchMainFactCheck()" class="w-full bg-gradient-to-r from-red-700 to-red-800 hover:from-red-800 hover:to-red-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 btn-interact text-base tracking-wide">
-                        <i class="fa-solid fa-magnifying-glass"></i> <span id="txt-btn-main-search">Buscar en <strong>Verifícalo</strong></span>
-                    </button>
-                </div>
-
-                <!-- Motores Secundarios -->
-                <div class="mt-3.5 flex flex-wrap gap-2">
-                    <button onclick="searchGoogleNews()" class="flex-1 bg-white hover:bg-gray-50 text-gray-700 text-xs py-2.5 px-3 rounded-xl border border-gray-200 flex items-center justify-center gap-1.5 btn-interact shadow-xs">
-                        <i class="fa-solid fa-newspaper text-blue-600"></i> <span id="txt-btn-news">Buscar en Google Noticias</span>
-                    </button>
-                    <button onclick="searchFactCheckers('global')" class="flex-1 bg-white hover:bg-gray-50 text-gray-700 text-xs py-2.5 px-3 rounded-xl border border-gray-200 flex items-center justify-center gap-1.5 btn-interact shadow-xs">
-                        <i class="fa-solid fa-globe text-emerald-600"></i> <span id="txt-btn-global">Verificadores Internacionales (IFCN)</span>
-                    </button>
-                </div>
-
-                <div class="mt-5 bg-blue-50/80 border border-blue-200/80 rounded-xl p-3.5 text-xs text-blue-900 flex items-start gap-2.5">
-                    <i class="fa-solid fa-circle-info text-blue-600 text-sm mt-0.5"></i>
-                    <span id="txt-info-how" class="leading-relaxed"><strong>¿Cómo funciona?</strong> La búsqueda filtrará los resultados únicamente dentro de medios de verificación acreditados e independientes (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).</span>
-                </div>
-            </div>
-
-            <!-- SECCIÓN 2: Búsqueda Inversa de Imágenes -->
-            <div id="sec-image-search" class="p-5 md:p-6 hidden">
-                <label for="image-url-input" id="txt-label-img" class="block text-sm font-semibold text-gray-700 mb-2">
-                    Introduzca la URL (enlace) de la imagen sospechosa:
-                </label>
-                <div class="flex gap-2 mb-4">
-                    <input type="url" id="image-url-input" class="flex-1 border border-gray-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-red-600 outline-none shadow-xs" placeholder="https://ejemplo.com/imagen.jpg">
-                    <button onclick="pasteClipboard('image-url-input')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-3 rounded-xl border border-gray-300 btn-interact font-medium" title="Pegar URL"><span id="txt-btn-paste-2">Pegar</span></button>
-                    <button onclick="clearInput('image-url-input')" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs px-3 rounded-xl border border-gray-300 btn-interact"><span id="txt-btn-clear-2">Borrar</span></button>
-                </div>
-
-                <p id="txt-img-subhead" class="text-xs text-gray-500 font-bold mb-2.5 uppercase tracking-wider">Seleccione el motor de búsqueda inversa:</p>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-5">
-                    <button onclick="reverseImageSearch('google')" class="bg-white border border-gray-200 hover:border-blue-300 hover:bg-blue-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
-                        <i class="fa-brands fa-google text-blue-500 text-xl"></i> Google Lens
-                    </button>
-                    <button onclick="reverseImageSearch('tineye')" class="bg-white border border-gray-200 hover:border-teal-300 hover:bg-teal-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
-                        <i class="fa-solid fa-eye text-teal-600 text-xl"></i> TinEye
-                    </button>
-                    <button onclick="reverseImageSearch('yandex')" class="bg-white border border-gray-200 hover:border-red-300 hover:bg-red-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
-                        <i class="fa-solid fa-magnifying-glass-location text-red-600 text-xl"></i> Yandex Images
-                    </button>
-                    <button onclick="reverseImageSearch('bing')" class="bg-white border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
-                        <i class="fa-brands fa-microsoft text-cyan-600 text-xl"></i> Bing Visual
-                    </button>
-                </div>
-
-                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 space-y-1.5">
-                    <p id="txt-img-help-title" class="font-bold text-gray-800 flex items-center gap-1.5"><i class="fa-solid fa-upload text-red-700"></i> ¿Tiene la imagen guardada en su dispositivo?</p>
-                    <p id="txt-img-help-body" class="leading-relaxed">Si no tiene enlace directo, puede usar el botón de Google Lens para subir directamente la imagen almacenada en su teléfono o equipo.</p>
-                    <a href="https://lens.google.com/" target="_blank" class="inline-flex items-center gap-1.5 mt-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-semibold py-1.5 px-3 rounded-lg btn-interact">
-                        <span id="txt-img-help-btn">Abrir Google Lens para subir foto</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                    </a>
-                </div>
-            </div>
-
-            <!-- SECCIÓN 3: Fuentes y Verificadores Acreditados -->
-            <div id="sec-sources" class="p-5 md:p-6 hidden">
-                <h3 id="txt-sources-title" class="text-sm font-bold text-gray-800 mb-3">Red de Verificadores Incluidos en la Búsqueda</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                    <a href="https://maldita.es" target="_blank" class="p-3.5 border border-gray-200 rounded-xl hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
-                        <div>
-                            <span class="font-bold text-gray-900 block">Maldita.es</span>
-                            <span class="text-[11px] text-gray-500">Periodismo independiente contra la desinformación</span>
-                        </div>
-                        <span class="text-gray-400 text-[10px] ml-2">ES <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                    </a>
-                    <a href="https://www.newtral.es" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
-                        <div>
-                            <span class="font-bold text-gray-900 block">Newtral</span>
-                            <span class="text-[11px] text-gray-500">Verificación de datos y fact-checking</span>
-                        </div>
-                        <span class="text-gray-400 text-[10px] ml-2">ES <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                    </a>
-                    <a href="https://efeverifica.efe.com" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
-                        <div>
-                            <span class="font-bold text-gray-900 block">EFE Verifica</span>
-                            <span class="text-[11px] text-gray-500">Servicio de verificación de la Agencia EFE</span>
-                        </div>
-                        <span class="text-gray-400 text-[10px] ml-2">Agencia EFE <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                    </a>
-                    <a href="https://www.rtve.es/noticias/rtve-verifica/" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
-                        <div>
-                            <span class="font-bold text-gray-900 block">RTVE Verifica</span>
-                            <span class="text-[11px] text-gray-500">Unidad de verificación de RTVE</span>
-                        </div>
-                        <span class="text-gray-400 text-[10px] ml-2">RTVE <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                    </a>
-                    <a href="https://www.verificat.cat" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-amber-400 flex items-center justify-between bg-white shadow-xs btn-interact">
-                        <div>
-                            <span class="font-bold text-gray-900 block">Verificat</span>
-                            <span class="text-[11px] text-gray-500">Plataforma independent de fact-checking a Catalunya</span>
-                        </div>
-                        <span class="text-gray-400 text-[10px] ml-2">CAT <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                    </a>
-                    <a href="https://factchequeado.com" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
-                        <div>
-                            <span class="font-bold text-gray-900 block">Factchequeado</span>
-                            <span class="text-[11px] text-gray-500">Verificación para comunidades hispanohablantes</span>
-                        </div>
-                        <span class="text-gray-400 text-[10px] ml-2">US / ES <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                    </a>
-                </div>
+            <div>
+                <h1 class="text-xl font-extrabold text-gray-900 leading-tight tracking-tight">AFRONTA Fact-Check</h1>
+                <p id="txt-subtitle" class="text-xs text-gray-500 font-medium">Verificador de noticias e imágenes • UAB / GRAFO</p>
             </div>
         </div>
 
-        <!-- Banner Explicativo del Proyecto -->
-        <div class="bg-white rounded-2xl p-4 md:p-5 border border-gray-200 shadow-sm text-xs text-gray-600 leading-relaxed space-y-2">
-            <p id="txt-project-title" class="font-bold text-gray-900 text-sm flex items-center gap-2">
-                <i class="fa-solid fa-graduation-cap text-red-700 text-base"></i> Proyecto de Investigación AFRONTA
-            </p>
-            <p id="txt-project-desc">
-                Esta aplicación forma parte del plan de transferencia de conocimiento para la prevención de la desinformación y la alfabetización mediática.
-            </p>
-            <p id="txt-project-ref" class="font-mono text-[11px] text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md inline-block border border-gray-100">
-                Referencia oficial: Proyecto AFRONTA (PID2022-139502OB-I00)
-            </p>
-        </div>
-    </main>
-
-    <!-- Footer Institucional y Licencia -->
-    <footer class="bg-white border-t border-gray-200 mt-8 py-8">
-        <div class="max-w-4xl mx-auto px-4">
-            
-            <!-- Bloque de Logotipos Oficiales -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-6 mb-6 pb-6 border-b border-gray-100">
-                <!-- Logo AFRONTA / GRAFO / UAB -->
-                <div class="text-center sm:text-left flex justify-center sm:justify-start">
-                    <img src="img/logo-afronta-grafo-uab.png" alt="AFRONTA - GRAFO - UAB" class="logo-img" onerror="this.onerror=null; this.src='https://webs.uab.cat/afronta/wp-content/uploads/sites/112/2023/10/logo-afronta-grafo-uab.png';">
-                </div>
-                
-                <!-- Logo Ministerio de Ciencia e Innovación / AEI -->
-                <div class="text-center flex justify-center">
-                    <img src="img/MICINN_Gob_AEI.jpg" alt="Gobierno de España - Ministerio de Ciencia e Innovación - Agencia Estatal de Investigación" class="logo-img" onerror="this.onerror=null; this.src='https://webs.uab.cat/afronta/wp-content/uploads/sites/112/2023/10/MICINN_Gob_AEI.jpg';">
-                </div>
-
-                <!-- Icono de Licencia Creative Commons -->
-                <div class="text-center sm:text-right flex flex-col items-center sm:items-end justify-center">
-                    <img src="img/Cc_by-nc-nd_icon.svg" alt="Licencia Creative Commons CC BY-NC-ND" class="h-8 mb-1" onerror="this.onerror=null; this.src='https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-nd.svg';">
-                    <span class="text-[10px] text-gray-400 block font-medium">CC BY-NC-ND 4.0 International</span>
-                </div>
+        <div class="flex items-center gap-2">
+            <!-- Selector de idiomas -->
+            <div class="bg-gray-100 p-1 rounded-lg border border-gray-200 flex text-xs font-medium">
+                <button id="btn-lang-es" onclick="setLanguage('es')" class="lang-btn active px-2.5 py-1 rounded-md btn-interact">ES</button>
+                <button id="btn-lang-cat" onclick="setLanguage('cat')" class="lang-btn px-2.5 py-1 text-gray-600 hover:text-gray-900 rounded-md btn-interact">CAT</button>
             </div>
 
-            <!-- Datos Legales y Financiación -->
-            <div class="text-center text-[11px] text-gray-500 space-y-1.5">
-                <p id="txt-footer-legal"><strong>Proyecto AFRONTA (PID2022-139502OB-I00)</strong> • Financiado por MCIN / AEI / 10.13039/501100011033</p>
-                <p id="txt-footer-univ">Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)</p>
-                <p id="txt-footer-rights" class="pt-1 text-gray-400">Desarrollado para uso público libre, sin fines comerciales ni recopilación de datos personales.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- Modal Guía para Instalar como App -->
-    <div id="install-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden transition-opacity">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-gray-100">
-            <button onclick="toggleModal('install-modal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-sm w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                <i class="fa-solid fa-xmark text-base"></i>
-            </button>
-            <h3 id="txt-modal-title" class="text-base font-bold text-gray-900 mb-2 flex items-center gap-2">
-                <i class="fa-solid fa-download text-red-700"></i> Instalar en el teléfono móvil
-            </h3>
-            <p id="txt-modal-desc" class="text-xs text-gray-600 mb-4 leading-relaxed">
-                Puede guardar esta herramienta como una aplicación en la pantalla de inicio de su teléfono sin necesidad de tiendas de descarga:
-            </p>
-            
-            <div class="space-y-3 text-xs">
-                <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200/80">
-                    <p id="txt-modal-android-title" class="font-bold text-gray-800 mb-1 flex items-center gap-1.5"><i class="fa-brands fa-android text-green-600 text-base"></i> En Android (Chrome / Firefox):</p>
-                    <p id="txt-modal-android-desc" class="text-gray-600">Pulse el menú de tres puntos (⋮) arriba a la derecha y seleccione <strong>"Añadir a la pantalla de inicio"</strong> o <strong>"Instalar aplicación"</strong>.</p>
-                </div>
-                <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200/80">
-                    <p id="txt-modal-ios-title" class="font-bold text-gray-800 mb-1 flex items-center gap-1.5"><i class="fa-brands fa-apple text-gray-900 text-base"></i> En iPhone / iPad (Safari):</p>
-                    <p id="txt-modal-ios-desc" class="text-gray-600">Pulse el botón <strong>Compartir</strong> (<i class="fa-solid fa-share-from-square"></i>) en la barra inferior y elija <strong>"Añadir a la pantalla de inicio"</strong>.</p>
-                </div>
-            </div>
-
-            <button onclick="toggleModal('install-modal')" class="w-full mt-5 bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 rounded-xl text-xs btn-interact shadow-sm">
-                <span id="txt-modal-btn">Entendido</span>
+            <!-- Botón de instalación de app -->
+            <button onclick="toggleModal('install-modal')" class="bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 btn-interact shadow-xs">
+                <i class="fa-solid fa-mobile-screen-button"></i> <span id="txt-btn-install">Instalar app</span>
             </button>
         </div>
     </div>
+</header>
 
-    <!-- Javascript -->
-    <script>
-        let currentLang = 'es';
+<!-- Contenido principal -->
+<main class="max-w-4xl mx-auto w-full px-4 py-6 flex-grow">
+    
+    <!-- Pestañas de navegación -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 mb-6 overflow-hidden">
+        <div class="flex border-b border-gray-200 text-sm text-center bg-gray-50/50">
+            <button onclick="switchTab('text-search')" id="tab-text-search" class="flex-1 py-3.5 px-2 active-tab btn-interact flex items-center justify-center gap-2">
+                <i class="fa-solid fa-magnifying-glass text-base"></i> <span id="txt-tab-text">Verificador de texto / enlace</span>
+            </button>
+            <button onclick="switchTab('image-search')" id="tab-image-search" class="flex-1 py-3.5 px-2 text-gray-500 hover:text-gray-700 btn-interact flex items-center justify-center gap-2">
+                <i class="fa-solid fa-image text-base"></i> <span id="txt-tab-image">Búsqueda de imágenes</span>
+            </button>
+            <button onclick="switchTab('sources')" id="tab-sources" class="flex-1 py-3.5 px-2 text-gray-500 hover:text-gray-700 btn-interact flex items-center justify-center gap-2">
+                <i class="fa-solid fa-list-check text-base"></i> <span id="txt-tab-sources">Verificadores</span>
+            </button>
+        </div>
 
-        const samples = {
-            vacunas: {
-                es: "Efectos secundarios graves de las vacunas de ARN mensajero",
-                cat: "Efectes secundaris greus de les vacunes d'ARN missatger"
-            },
-            clima: {
-                es: "El cambio climático es un ciclo natural del sol",
-                cat: "El canvi climàtic és un cicle natural del sol"
-            }
-        };
+        <!-- SECCIÓN 1: Búsqueda de texto o enlace -->
+        <div id="sec-text-search" class="p-5 md:p-6">
+            <label for="text-input" id="txt-label-text" class="block text-sm font-semibold text-gray-700 mb-2">
+                Copia y pega la noticia, titular, fragmento de texto o enlace a verificar:
+            </label>
+            
+            <div class="relative">
+                <textarea id="text-input" rows="3" class="w-full border border-gray-300 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-red-600 focus:border-red-600 outline-none transition shadow-xs" placeholder="Ejemplo: «Sanidad prohíbe el uso de…» o pega un enlace https://…"></textarea>
+                
+                <div class="absolute bottom-2.5 right-2.5 flex gap-1.5">
+                    <button onclick="pasteClipboard('text-input')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-lg px-2.5 py-1 flex items-center gap-1 btn-interact shadow-xs" title="Pegar texto copiado">
+                        <i class="fa-regular fa-clipboard"></i> <span id="txt-btn-paste-1">Pegar</span>
+                    </button>
+                    <button onclick="clearInput('text-input')" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 border border-gray-300 rounded-lg px-2.5 py-1 flex items-center gap-1 btn-interact" title="Limpiar caja de texto">
+                        <i class="fa-solid fa-xmark"></i> <span id="txt-btn-clear-1">Borrar</span>
+                    </button>
+                </div>
+            </div>
 
-        const i18n = {
-            es: {
-                subtitle: "Verificador de Noticias e Imágenes • UAB / GRAFO",
-                btnInstall: "Instalar App",
-                tabText: "Verificador Texto / Link",
-                tabImage: "Búsqueda de Imágenes",
-                tabSources: "Verificadores",
-                labelText: "Copia y pega la noticia, titular, fragmento de texto o enlace a verificar:",
-                placeholderText: "Ejemplo: 'Sanidad prohíbe el uso de...' o pega un enlace https://...",
-                btnPaste: "Pegar",
-                btnClear: "Borrar",
-                trySample: "Prueba rápida:",
-                sample1: "Ejemplo Salud",
-                sample2: "Ejemplo Clima",
-                btnMainSearch: "Buscar en <strong>Verifícalo</strong>",
-                btnNews: "Buscar en Google Noticias",
-                btnGlobal: "Verificadores Internacionales (IFCN)",
-                infoHow: "<strong>¿Cómo funciona?</strong> La búsqueda filtrará los resultados únicamente dentro de medios de verificación acreditados e independientes (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).",
-                labelImg: "Introduzca la URL (enlace) de la imagen sospechosa:",
-                imgSubhead: "Seleccione el motor de búsqueda inversa:",
-                imgHelpTitle: "<i class='fa-solid fa-upload text-red-700'></i> ¿Tiene la imagen guardada en su dispositivo?",
-                imgHelpBody: "Si no tiene enlace directo, puede usar el botón de Google Lens para subir directamente la imagen almacenada en su teléfono o equipo.",
-                imgHelpBtn: "Abrir Google Lens para subir foto",
-                sourcesTitle: "Red de Verificadores Incluidos en la Búsqueda",
-                projectTitle: "<i class='fa-solid fa-graduation-cap text-red-700 text-base'></i> Proyecto de Investigación AFRONTA",
-                projectDesc: "Esta aplicación forma parte del plan de transferencia de conocimiento para la prevención de la desinformación y la alfabetización mediática.",
-                projectRef: "Referencia oficial: Proyecto AFRONTA (PID2022-139502OB-I00)",
-                footerLegal: "<strong>Proyecto AFRONTA (PID2022-139502OB-I00)</strong> • Financiado por MCIN / AEI / 10.13039/501100011033",
-                footerUniv: "Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)",
-                footerRights: "Desarrollado para uso público libre, sin fines comerciales ni recopilación de datos personales.",
-                modalTitle: "<i class='fa-solid fa-download text-red-700'></i> Instalar en el teléfono móvil",
-                modalDesc: "Puede guardar esta herramienta como una aplicación en la pantalla de inicio de su teléfono sin necesidad de tiendas de descarga:",
-                modalAndroidTitle: "<i class='fa-brands fa-android text-green-600 text-base'></i> En Android (Chrome / Firefox):",
-                modalAndroidDesc: "Pulse el menú de tres puntos (⋮) arriba a la derecha y seleccione <strong>\"Añadir a la pantalla de inicio\"</strong> o <strong>\"Instalar aplicación\"</strong>.",
-                modalIosTitle: "<i class='fa-brands fa-apple text-gray-900 text-base'></i> En iPhone / iPad (Safari):",
-                modalIosDesc: "Pulse el botón <strong>Compartir</strong> (<i class='fa-solid fa-share-from-square'></i>) en la barra inferior y elija <strong>\"Añadir a la pantalla de inicio\"</strong>.",
-                modalBtn: "Entendido",
-                alertInput: "Por favor, introduce una noticia, palabra clave o enlace para verificar.",
-                alertNews: "Por favor, introduce un texto para buscar.",
-                alertImg: "Por favor, pegue el enlace (URL) de una imagen para usar este motor.",
-                clipboardError: "No se pudo acceder al portapapeles automáticamente. Por favor, mantenga pulsado el cuadro y elija 'Pegar'."
-            },
-            cat: {
-                subtitle: "Verificador de Notícies i Imatges • UAB / GRAFO",
-                btnInstall: "Instal·lar App",
-                tabText: "Verificador Text / Link",
-                tabImage: "Cerca d'Imatges",
-                tabSources: "Verificadors",
-                labelText: "Copia i enganxa la notícia, titular, fragment de text o enllaç a verificar:",
-                placeholderText: "Exemple: 'Sanitat prohibeix l'ús de...' o enganxa un enllaç https://...",
-                btnPaste: "Enganxar",
-                btnClear: "Esborrar",
-                trySample: "Prova ràpida:",
-                sample1: "Exemple Salut",
-                sample2: "Exemple Clima",
-                btnMainSearch: "Cercar a <strong>Verifica-ho</strong>",
-                btnNews: "Cercar a Google Notícies",
-                btnGlobal: "Verificadors Internacionals (IFCN)",
-                infoHow: "<strong>Com funciona?</strong> La cerca filtrarà els resultats únicament dins de mitjans de verificació acreditats i independents (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).",
-                labelImg: "Introdueixi la URL (enllaç) de la imatge sospitosa:",
-                imgSubhead: "Seleccioni el motor de cerca inversa:",
-                imgHelpTitle: "<i class='fa-solid fa-upload text-red-700'></i> Té la imatge desada al seu dispositiu?",
-                imgHelpBody: "Si no té enllaç directe, pot utilitzar el botó de Google Lens per carregar directament la imatge emmagatzemada al seu telèfon o equip.",
-                imgHelpBtn: "Obrir Google Lens per carregar foto",
-                sourcesTitle: "Xarxa de Verificadors Inclosos en la Cerca",
-                projectTitle: "<i class='fa-solid fa-graduation-cap text-red-700 text-base'></i> Projecte d'Investigació AFRONTA",
-                projectDesc: "Aquesta aplicació forma part del pla de transferència de coneixement per a la prevenció de la desinformació i l'alfabetització mediàtica.",
-                projectRef: "Referència oficial: Projecte AFRONTA (PID2022-139502OB-I00)",
-                footerLegal: "<strong>Projecte AFRONTA (PID2022-139502OB-I00)</strong> • Finançat per MCIN / AEI / 10.13039/501100011033",
-                footerUniv: "Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)",
-                footerRights: "Desenvolupat per a ús públic lliure, sense fins comercials ni recollida de dades personals.",
-                modalTitle: "<i class='fa-solid fa-download text-red-700'></i> Instal·lar al telèfon mòbil",
-                modalDesc: "Pot desar aquesta eina com una aplicació a la pantalla d'inici del seu telèfon sense necessitat de botigues de descàrrega:",
-                modalAndroidTitle: "<i class='fa-brands fa-android text-green-600 text-base'></i> En Android (Chrome / Firefox):",
-                modalAndroidDesc: "Premeu el menú de tres punts (⋮) a dalt a la dreta i seleccioneu <strong>\"Afegeix a la pantalla d'inici\"</strong> o <strong>\"Instal·la l'aplicació\"</strong>.",
-                modalIosTitle: "<i class='fa-brands fa-apple text-gray-900 text-base'></i> En iPhone / iPad (Safari):",
-                modalIosDesc: "Premeu el botó <strong>Compartir</strong> (<i class='fa-solid fa-share-from-square'></i>) a la barra inferior i trieu <strong>\"Afegeix a la pantalla d'inici\"</strong>.",
-                modalBtn: "Entès",
-                alertInput: "Si us plau, introdueixi una notícia, paraula clau o enllaç per verificar.",
-                alertNews: "Si us plau, introdueixi un text per cercar.",
-                alertImg: "Si us plau, enganxi l'enllaç (URL) d'una imatge per utilitzar aquest motor.",
-                clipboardError: "No s'ha pogut accedir al porta-retalls automàticament. Si us plau, mantingui premut el quadre i triï 'Enganxar'."
-            }
-        };
+            <!-- Botones de ejemplo rápido -->
+            <div class="mt-2.5 flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                <span id="txt-try-sample" class="font-medium text-gray-400">Prueba rápida:</span>
+                <button onclick="setSampleText('vacunas')" class="bg-gray-50 hover:bg-red-50 hover:text-red-700 border border-gray-200 rounded-full px-2.5 py-0.5 text-[11px] transition">
+                    <i class="fa-solid fa-vial text-[10px] mr-1"></i> <span id="txt-sample-1">Ejemplo de salud</span>
+                </button>
+                <button onclick="setSampleText('clima')" class="bg-gray-50 hover:bg-red-50 hover:text-red-700 border border-gray-200 rounded-full px-2.5 py-0.5 text-[11px] transition">
+                    <i class="fa-solid fa-cloud-sun-rain text-[10px] mr-1"></i> <span id="txt-sample-2">Ejemplo de clima</span>
+                </button>
+            </div>
 
-        const DOMAINS_ES = [
-            'site:maldita.es',
-            'site:newtral.es',
-            'site:efe.com/efeverifica',
-            'site:rtve.es/noticias/rtve-verifica',
-            'site:factchequeado.com',
-            'site:factual.afp.com/espana'
-        ];
+            <!-- Botón principal adaptable por idioma -->
+            <div class="mt-5">
+                <button id="btn-main-search" onclick="searchMainFactCheck()" class="w-full bg-gradient-to-r from-red-700 to-red-800 hover:from-red-800 hover:to-red-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 btn-interact text-base tracking-wide">
+                    <i class="fa-solid fa-magnifying-glass"></i> <span id="txt-btn-main-search">Buscar en <strong>Verifícalo</strong></span>
+                </button>
+            </div>
 
-        const DOMAINS_CAT = [
-            'site:verificat.cat',
-            'site:maldita.es',
-            'site:newtral.es',
-            'site:efe.com/efeverifica',
-            'site:rtve.es/noticias/rtve-verifica'
-        ];
+            <!-- Motores secundarios -->
+            <div class="mt-3.5 flex flex-wrap gap-2">
+                <button onclick="searchGoogleNews()" class="flex-1 bg-white hover:bg-gray-50 text-gray-700 text-xs py-2.5 px-3 rounded-xl border border-gray-200 flex items-center justify-center gap-1.5 btn-interact shadow-xs">
+                    <i class="fa-solid fa-newspaper text-blue-600"></i> <span id="txt-btn-news">Buscar en Google Noticias</span>
+                </button>
+                <button onclick="searchFactCheckers('global')" class="flex-1 bg-white hover:bg-gray-50 text-gray-700 text-xs py-2.5 px-3 rounded-xl border border-gray-200 flex items-center justify-center gap-1.5 btn-interact shadow-xs">
+                    <i class="fa-solid fa-globe text-emerald-600"></i> <span id="txt-btn-global">Verificadores internacionales (IFCN)</span>
+                </button>
+            </div>
 
-        const DOMAINS_GLOBAL = [
-            'site:chequeado.com',
-            'site:colombiacheck.com',
-            'site:saludconlupa.com',
-            'site:maldita.es',
-            'site:newtral.es'
-        ];
+            <div class="mt-5 bg-blue-50/80 border border-blue-200/80 rounded-xl p-3.5 text-xs text-blue-900 flex items-start gap-2.5">
+                <i class="fa-solid fa-circle-info text-blue-600 text-sm mt-0.5"></i>
+                <span id="txt-info-how" class="leading-relaxed"><strong>¿Cómo funciona?</strong> La búsqueda filtrará los resultados únicamente dentro de medios de verificación acreditados e independientes (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).</span>
+            </div>
+        </div>
 
-        function setLanguage(lang) {
-            currentLang = lang;
-            const data = i18n[lang];
+        <!-- SECCIÓN 2: Búsqueda inversa de imágenes -->
+        <div id="sec-image-search" class="p-5 md:p-6 hidden">
+            <label for="image-url-input" id="txt-label-img" class="block text-sm font-semibold text-gray-700 mb-2">
+                Introduce la URL (enlace) de la imagen sospechosa:
+            </label>
+            <div class="flex gap-2 mb-4">
+                <input type="url" id="image-url-input" class="flex-1 border border-gray-300 rounded-xl p-3 text-sm focus:ring-2 focus:ring-red-600 outline-none shadow-xs" placeholder="https://ejemplo.com/imagen.jpg">
+                <button onclick="pasteClipboard('image-url-input')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs px-3 rounded-xl border border-gray-300 btn-interact font-medium" title="Pegar URL"><span id="txt-btn-paste-2">Pegar</span></button>
+                <button onclick="clearInput('image-url-input')" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs px-3 rounded-xl border border-gray-300 btn-interact"><span id="txt-btn-clear-2">Borrar</span></button>
+            </div>
 
-            document.getElementById('btn-lang-es').className = `lang-btn px-2.5 py-1 rounded-md transition ${lang === 'es' ? 'active' : 'text-gray-600 hover:text-gray-900'}`;
-            document.getElementById('btn-lang-cat').className = `lang-btn px-2.5 py-1 rounded-md transition ${lang === 'cat' ? 'active' : 'text-gray-600 hover:text-gray-900'}`;
+            <p id="txt-img-subhead" class="text-xs text-gray-500 font-bold mb-2.5 uppercase tracking-wider">Selecciona el motor de búsqueda inversa:</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-5">
+                <button onclick="reverseImageSearch('google')" class="bg-white border border-gray-200 hover:border-blue-300 hover:bg-blue-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
+                    <i class="fa-brands fa-google text-blue-500 text-xl"></i> Google Lens
+                </button>
+                <button onclick="reverseImageSearch('tineye')" class="bg-white border border-gray-200 hover:border-teal-300 hover:bg-teal-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
+                    <i class="fa-solid fa-eye text-teal-600 text-xl"></i> TinEye
+                </button>
+                <button onclick="reverseImageSearch('yandex')" class="bg-white border border-gray-200 hover:border-red-300 hover:bg-red-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
+                    <i class="fa-solid fa-magnifying-glass-location text-red-600 text-xl"></i> Yandex Images
+                </button>
+                <button onclick="reverseImageSearch('bing')" class="bg-white border border-gray-200 hover:border-cyan-300 hover:bg-cyan-50/30 text-gray-800 p-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 shadow-xs btn-interact">
+                    <i class="fa-brands fa-microsoft text-cyan-600 text-xl"></i> Bing Visual
+                </button>
+            </div>
 
-            document.getElementById('txt-subtitle').innerHTML = data.subtitle;
-            document.getElementById('txt-btn-install').innerHTML = data.btnInstall;
-            document.getElementById('txt-tab-text').innerHTML = data.tabText;
-            document.getElementById('txt-tab-image').innerHTML = data.tabImage;
-            document.getElementById('txt-tab-sources').innerHTML = data.tabSources;
-            document.getElementById('txt-label-text').innerHTML = data.labelText;
-            document.getElementById('text-input').placeholder = data.placeholderText;
-            document.getElementById('txt-btn-paste-1').innerHTML = data.btnPaste;
-            document.getElementById('txt-btn-paste-2').innerHTML = data.btnPaste;
-            document.getElementById('txt-btn-clear-1').innerHTML = data.btnClear;
-            document.getElementById('txt-btn-clear-2').innerHTML = data.btnClear;
-            document.getElementById('txt-try-sample').innerHTML = data.trySample;
-            document.getElementById('txt-sample-1').innerHTML = data.sample1;
-            document.getElementById('txt-sample-2').innerHTML = data.sample2;
-            document.getElementById('txt-btn-main-search').innerHTML = data.btnMainSearch;
-            document.getElementById('txt-btn-news').innerHTML = data.btnNews;
-            document.getElementById('txt-btn-global').innerHTML = data.btnGlobal;
-            document.getElementById('txt-info-how').innerHTML = data.infoHow;
-            document.getElementById('txt-label-img').innerHTML = data.labelImg;
-            document.getElementById('txt-img-subhead').innerHTML = data.imgSubhead;
-            document.getElementById('txt-img-help-title').innerHTML = data.imgHelpTitle;
-            document.getElementById('txt-img-help-body').innerHTML = data.imgHelpBody;
-            document.getElementById('txt-img-help-btn').innerHTML = data.imgHelpBtn;
-            document.getElementById('txt-sources-title').innerHTML = data.sourcesTitle;
-            document.getElementById('txt-project-title').innerHTML = data.projectTitle;
-            document.getElementById('txt-project-desc').innerHTML = data.projectDesc;
-            document.getElementById('txt-project-ref').innerHTML = data.projectRef;
-            document.getElementById('txt-footer-legal').innerHTML = data.footerLegal;
-            document.getElementById('txt-footer-univ').innerHTML = data.footerUniv;
-            document.getElementById('txt-footer-rights').innerHTML = data.footerRights;
-            document.getElementById('txt-modal-title').innerHTML = data.modalTitle;
-            document.getElementById('txt-modal-desc').innerHTML = data.modalDesc;
-            document.getElementById('txt-modal-android-title').innerHTML = data.modalAndroidTitle;
-            document.getElementById('txt-modal-android-desc').innerHTML = data.modalAndroidDesc;
-            document.getElementById('txt-modal-ios-title').innerHTML = data.modalIosTitle;
-            document.getElementById('txt-modal-ios-desc').innerHTML = data.modalIosDesc;
-            document.getElementById('txt-modal-btn').innerHTML = data.modalBtn;
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-xs text-gray-600 space-y-1.5">
+                <p id="txt-img-help-title" class="font-bold text-gray-800 flex items-center gap-1.5"><i class="fa-solid fa-upload text-red-700"></i> ¿Tienes la imagen guardada en tu dispositivo?</p>
+                <p id="txt-img-help-body" class="leading-relaxed">Si no tienes un enlace directo, puedes usar el botón de Google Lens para subir directamente la imagen almacenada en tu teléfono o equipo.</p>
+                <a href="https://lens.google.com/" target="_blank" class="inline-flex items-center gap-1.5 mt-2 bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-semibold py-1.5 px-3 rounded-lg btn-interact">
+                    <span id="txt-img-help-btn">Abrir Google Lens para subir foto</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                </a>
+            </div>
+        </div>
 
-            document.documentElement.lang = lang;
+        <!-- SECCIÓN 3: Fuentes y verificadores acreditados -->
+        <div id="sec-sources" class="p-5 md:p-6 hidden">
+            <h3 id="txt-sources-title" class="text-sm font-bold text-gray-800 mb-3">Red de verificadores incluidos en la búsqueda</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <a href="https://maldita.es" target="_blank" class="p-3.5 border border-gray-200 rounded-xl hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
+                    <div>
+                        <span class="font-bold text-gray-900 block">Maldita.es</span>
+                        <span class="text-[11px] text-gray-500">Periodismo independiente contra la desinformación</span>
+                    </div>
+                    <span class="text-gray-400 text-[10px] ml-2">ES <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a href="https://www.newtral.es" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
+                    <div>
+                        <span class="font-bold text-gray-900 block">Newtral</span>
+                        <span class="text-[11px] text-gray-500">Verificación de datos y fact-checking</span>
+                    </div>
+                    <span class="text-gray-400 text-[10px] ml-2">ES <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a href="https://efeverifica.efe.com" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
+                    <div>
+                        <span class="font-bold text-gray-900 block">EFE Verifica</span>
+                        <span class="text-[11px] text-gray-500">Servicio de verificación de la Agencia EFE</span>
+                    </div>
+                    <span class="text-gray-400 text-[10px] ml-2">Agencia EFE <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a href="https://www.rtve.es/noticias/rtve-verifica/" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
+                    <div>
+                        <span class="font-bold text-gray-900 block">RTVE Verifica</span>
+                        <span class="text-[11px] text-gray-500">Unidad de verificación de RTVE</span>
+                    </div>
+                    <span class="text-gray-400 text-[10px] ml-2">RTVE <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a href="https://www.verificat.cat" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-amber-400 flex items-center justify-between bg-white shadow-xs btn-interact">
+                    <div>
+                        <span class="font-bold text-gray-900 block">Verificat</span>
+                        <span class="text-[11px] text-gray-500">Plataforma independiente de fact-checking en Cataluña</span>
+                    </div>
+                    <span class="text-gray-400 text-[10px] ml-2">CAT <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+                <a href="https://factchequeado.com" target="_blank" class="p-3.5 border border-gray-200 rounded-lg hover:border-red-400 flex items-center justify-between bg-white shadow-xs btn-interact">
+                    <div>
+                        <span class="font-bold text-gray-900 block">Factchequeado</span>
+                        <span class="text-[11px] text-gray-500">Verificación para comunidades hispanohablantes</span>
+                    </div>
+                    <span class="text-gray-400 text-[10px] ml-2">EE. UU. / ES <i class="fa-solid fa-arrow-up-right-from-square"></i></span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Banner explicativo del proyecto -->
+    <div class="bg-white rounded-2xl p-4 md:p-5 border border-gray-200 shadow-sm text-xs text-gray-600 leading-relaxed space-y-2">
+        <p id="txt-project-title" class="font-bold text-gray-900 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-graduation-cap text-red-700 text-base"></i> Proyecto de investigación AFRONTA
+        </p>
+        <p id="txt-project-desc">
+            Esta aplicación forma parte del plan de transferencia de conocimiento para la prevención de la desinformación y la alfabetización mediática.
+        </p>
+        <p id="txt-project-ref" class="font-mono text-[11px] text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md inline-block border border-gray-100">
+            Referencia oficial: Proyecto AFRONTA (PID2022-139502OB-I00)
+        </p>
+    </div>
+</main>
+
+<!-- Pie institucional y licencia -->
+<footer class="bg-white border-t border-gray-200 mt-8 py-8">
+    <div class="max-w-4xl mx-auto px-4">
+        
+        <!-- Bloque de logotipos oficiales -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-6 mb-6 pb-6 border-b border-gray-100">
+            <!-- Logo AFRONTA / GRAFO / UAB -->
+            <div class="text-center sm:text-left flex justify-center sm:justify-start">
+                <img src="img/logo-afronta-grafo-uab.png" alt="AFRONTA - GRAFO - UAB" class="logo-img" onerror="this.onerror=null; this.src='https://webs.uab.cat/afronta/wp-content/uploads/sites/112/2023/10/logo-afronta-grafo-uab.png';">
+            </div>
+            
+            <!-- Logo Ministerio de Ciencia e Innovación / AEI -->
+            <div class="text-center flex justify-center">
+                <img src="img/MICINN_Gob_AEI.jpg" alt="Gobierno de España - Ministerio de Ciencia e Innovación - Agencia Estatal de Investigación" class="logo-img" onerror="this.onerror=null; this.src='https://webs.uab.cat/afronta/wp-content/uploads/sites/112/2023/10/MICINN_Gob_AEI.jpg';">
+            </div>
+
+            <!-- Icono de licencia Creative Commons -->
+            <div class="text-center sm:text-right flex flex-col items-center sm:items-end justify-center">
+                <img src="img/Cc_by-nc-nd_icon.svg" alt="Licencia Creative Commons CC BY-NC-ND" class="h-8 mb-1" onerror="this.onerror=null; this.src='https://mirrors.creativecommons.org/presskit/buttons/88x31/svg/by-nc-nd.svg';">
+                <span class="text-[10px] text-gray-400 block font-medium">CC BY-NC-ND 4.0 Internacional</span>
+            </div>
+        </div>
+
+        <!-- Datos legales y financiación -->
+        <div class="text-center text-[11px] text-gray-500 space-y-1.5">
+            <p id="txt-footer-legal"><strong>Proyecto AFRONTA (PID2022-139502OB-I00)</strong> • Financiado por MCIN / AEI / 10.13039/501100011033</p>
+            <p id="txt-footer-univ">Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)</p>
+            <p id="txt-footer-rights" class="pt-1 text-gray-400">Desarrollado para uso público libre, sin fines comerciales ni recopilación de datos personales.</p>
+        </div>
+    </div>
+</footer>
+
+<!-- Modal para instalar como app -->
+<div id="install-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden transition-opacity">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-gray-100">
+        <button onclick="toggleModal('install-modal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-sm w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+            <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+        <h3 id="txt-modal-title" class="text-base font-bold text-gray-900 mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-download text-red-700"></i> Instalar en el teléfono móvil
+        </h3>
+        <p id="txt-modal-desc" class="text-xs text-gray-600 mb-4 leading-relaxed">
+            Puedes guardar esta herramienta como una aplicación en la pantalla de inicio de tu teléfono sin necesidad de tiendas de descarga:
+        </p>
+        
+        <div class="space-y-3 text-xs">
+            <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200/80">
+                <p id="txt-modal-android-title" class="font-bold text-gray-800 mb-1 flex items-center gap-1.5"><i class="fa-brands fa-android text-green-600 text-base"></i> En Android (Chrome / Firefox):</p>
+                <p id="txt-modal-android-desc" class="text-gray-600">Pulsa el menú de tres puntos (⋮) arriba a la derecha y selecciona <strong>«Añadir a la pantalla de inicio»</strong> o <strong>«Instalar aplicación»</strong>.</p>
+            </div>
+            <div class="p-3.5 bg-gray-50 rounded-xl border border-gray-200/80">
+                <p id="txt-modal-ios-title" class="font-bold text-gray-800 mb-1 flex items-center gap-1.5"><i class="fa-brands fa-apple text-gray-900 text-base"></i> En iPhone / iPad (Safari):</p>
+                <p id="txt-modal-ios-desc" class="text-gray-600">Pulsa el botón <strong>Compartir</strong> (<i class="fa-solid fa-share-from-square"></i>) en la barra inferior y elige <strong>«Añadir a la pantalla de inicio»</strong>.</p>
+            </div>
+        </div>
+
+        <button onclick="toggleModal('install-modal')" class="w-full mt-5 bg-red-700 hover:bg-red-800 text-white font-semibold py-2.5 rounded-xl text-xs btn-interact shadow-sm">
+            <span id="txt-modal-btn">Entendido</span>
+        </button>
+    </div>
+</div>
+
+<!-- JavaScript -->
+<script>
+    let currentLang = 'es';
+
+    const samples = {
+        vacunas: {
+            es: "Efectos secundarios graves de las vacunas de ARN mensajero",
+            cat: "Efectes secundaris greus de les vacunes d'ARN missatger"
+        },
+        clima: {
+            es: "El cambio climático es un ciclo natural del sol",
+            cat: "El canvi climàtic és un cicle natural del sol"
         }
+    };
 
-        function setSampleText(type) {
-            if (samples[type]) {
-                document.getElementById('text-input').value = samples[type][currentLang];
-            }
+    const i18n = {
+        es: {
+            subtitle: "Verificador de noticias e imágenes • UAB / GRAFO",
+            btnInstall: "Instalar app",
+            tabText: "Verificador de texto / enlace",
+            tabImage: "Búsqueda de imágenes",
+            tabSources: "Verificadores",
+            labelText: "Copia y pega la noticia, titular, fragmento de texto o enlace a verificar:",
+            placeholderText: "Ejemplo: «Sanidad prohíbe el uso de…» o pega un enlace https://…",
+            btnPaste: "Pegar",
+            btnClear: "Borrar",
+            trySample: "Prueba rápida:",
+            sample1: "Ejemplo de salud",
+            sample2: "Ejemplo de clima",
+            btnMainSearch: "Buscar en <strong>Verifícalo</strong>",
+            btnNews: "Buscar en Google Noticias",
+            btnGlobal: "Verificadores internacionales (IFCN)",
+            infoHow: "<strong>¿Cómo funciona?</strong> La búsqueda filtrará los resultados únicamente dentro de medios de verificación acreditados e independientes (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).",
+            labelImg: "Introduce la URL (enlace) de la imagen sospechosa:",
+            imgSubhead: "Selecciona el motor de búsqueda inversa:",
+            imgHelpTitle: "<i class='fa-solid fa-upload text-red-700'></i> ¿Tienes la imagen guardada en tu dispositivo?",
+            imgHelpBody: "Si no tienes un enlace directo, puedes usar el botón de Google Lens para subir directamente la imagen almacenada en tu teléfono o equipo.",
+            imgHelpBtn: "Abrir Google Lens para subir foto",
+            sourcesTitle: "Red de verificadores incluidos en la búsqueda",
+            projectTitle: "<i class='fa-solid fa-graduation-cap text-red-700 text-base'></i> Proyecto de investigación AFRONTA",
+            projectDesc: "Esta aplicación forma parte del plan de transferencia de conocimiento para la prevención de la desinformación y la alfabetización mediática.",
+            projectRef: "Referencia oficial: Proyecto AFRONTA (PID2022-139502OB-I00)",
+            footerLegal: "<strong>Proyecto AFRONTA (PID2022-139502OB-I00)</strong> • Financiado por MCIN / AEI / 10.13039/501100011033",
+            footerUniv: "Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)",
+            footerRights: "Desarrollado para uso público libre, sin fines comerciales ni recopilación de datos personales.",
+            modalTitle: "<i class='fa-solid fa-download text-red-700'></i> Instalar en el teléfono móvil",
+            modalDesc: "Puedes guardar esta herramienta como una aplicación en la pantalla de inicio de tu teléfono sin necesidad de tiendas de descarga:",
+            modalAndroidTitle: "<i class='fa-brands fa-android text-green-600 text-base'></i> En Android (Chrome / Firefox):",
+            modalAndroidDesc: "Pulsa el menú de tres puntos (⋮) arriba a la derecha y selecciona <strong>«Añadir a la pantalla de inicio»</strong> o <strong>«Instalar aplicación»</strong>.",
+            modalIosTitle: "<i class='fa-brands fa-apple text-gray-900 text-base'></i> En iPhone / iPad (Safari):",
+            modalIosDesc: "Pulsa el botón <strong>Compartir</strong> (<i class='fa-solid fa-share-from-square'></i>) en la barra inferior y elige <strong>«Añadir a la pantalla de inicio»</strong>.",
+            modalBtn: "Entendido",
+            alertInput: "Por favor, introduce una noticia, palabra clave o enlace para verificar.",
+            alertNews: "Por favor, introduce un texto para buscar.",
+            alertImg: "Por favor, pega el enlace (URL) de una imagen para usar este motor.",
+            clipboardError: "No se pudo acceder al portapapeles automáticamente. Por favor, mantén pulsado el cuadro y elige «Pegar»."
+        },
+        cat: {
+            subtitle: "Verificador de notícies i imatges • UAB / GRAFO",
+            btnInstall: "Instal·lar app",
+            tabText: "Verificador de text / enllaç",
+            tabImage: "Cerca d'imatges",
+            tabSources: "Verificadors",
+            labelText: "Copia i enganxa la notícia, titular, fragment de text o enllaç a verificar:",
+            placeholderText: "Exemple: «Sanitat prohibeix l'ús de…» o enganxa un enllaç https://…",
+            btnPaste: "Enganxar",
+            btnClear: "Esborrar",
+            trySample: "Prova ràpida:",
+            sample1: "Exemple de salut",
+            sample2: "Exemple de clima",
+            btnMainSearch: "Cercar a <strong>Verifica-ho</strong>",
+            btnNews: "Cercar a Google Notícies",
+            btnGlobal: "Verificadors internacionals (IFCN)",
+            infoHow: "<strong>Com funciona?</strong> La cerca filtrarà els resultats únicament dins de mitjans de verificació acreditats i independents (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).",
+            labelImg: "Introdueix la URL (enllaç) de la imatge sospitosa:",
+            imgSubhead: "Selecciona el motor de cerca inversa:",
+            imgHelpTitle: "<i class='fa-solid fa-upload text-red-700'></i> Tens la imatge desada al teu dispositiu?",
+            imgHelpBody: "Si no tens enllaç directe, pots utilitzar el botó de Google Lens per pujar directament la imatge emmagatzemada al teu telèfon o equip.",
+            imgHelpBtn: "Obrir Google Lens per pujar foto",
+            sourcesTitle: "Xarxa de verificadors inclosos en la cerca",
+            projectTitle: "<i class='fa-solid fa-graduation-cap text-red-700 text-base'></i> Projecte de recerca AFRONTA",
+            projectDesc: "Aquesta aplicació forma part del pla de transferència de coneixement per a la prevenció de la desinformació i l'alfabetització mediàtica.",
+            projectRef: "Referència oficial: Projecte AFRONTA (PID2022-139502OB-I00)",
+            footerLegal: "<strong>Projecte AFRONTA (PID2022-139502OB-I00)</strong> • Finançat per MCIN / AEI / 10.13039/501100011033",
+            footerUniv: "Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)",
+            footerRights: "Desenvolupat per a ús públic lliure, sense fins comercials ni recollida de dades personals.",
+            modalTitle: "<i class='fa-solid fa-download text-red-700'></i> Instal·lar al telèfon mòbil",
+            modalDesc: "Pots desar aquesta eina com una aplicació a la pantalla d'inici del teu telèfon sense necessitat de botigues de descàrrega:",
+            modalAndroidTitle: "<i class='fa-brands fa-android text-green-600 text-base'></i> En Android (Chrome / Firefox):",
+            modalAndroidDesc: "Prem el menú de tres punts (⋮) a dalt a la dreta i selecciona <strong>«Afegeix a la pantalla d'inici»</strong> o <strong>«Instal·la l'aplicació»</strong>.",
+            modalIosTitle: "<i class='fa-brands fa-apple text-gray-900 text-base'></i> En iPhone / iPad (Safari):",
+            modalIosDesc: "Prem el botó <strong>Compartir</strong> (<i class='fa-solid fa-share-from-square'></i>) a la barra inferior i tria <strong>«Afegeix a la pantalla d'inici»</strong>.",
+            modalBtn: "Entès",
+            alertInput: "Si us plau, introdueix una notícia, paraula clau o enllaç per verificar.",
+            alertNews: "Si us plau, introdueix un text per cercar.",
+            alertImg: "Si us plau, enganxa l'enllaç (URL) d'una imatge per utilitzar aquest motor.",
+            clipboardError: "No s'ha pogut accedir al porta-retalls automàticament. Si us plau, mantingues premut el quadre i tria «Enganxar»."
         }
+    };
 
-        async function pasteClipboard(targetId) {
-            try {
-                if (navigator.clipboard && navigator.clipboard.readText) {
-                    const text = await navigator.clipboard.readText();
-                    if (text) {
-                        document.getElementById(targetId).value = text;
-                    }
-                } else {
-                    alert(i18n[currentLang].clipboardError);
+    const DOMAINS_ES = [
+        'site:maldita.es',
+        'site:newtral.es',
+        'site:efe.com/efeverifica',
+        'site:rtve.es/noticias/rtve-verifica',
+        'site:factchequeado.com',
+        'site:factual.afp.com/espana'
+    ];
+
+    const DOMAINS_CAT = [
+        'site:verificat.cat',
+        'site:maldita.es',
+        'site:newtral.es',
+        'site:efe.com/efeverifica',
+        'site:rtve.es/noticias/rtve-verifica'
+    ];
+
+    const DOMAINS_GLOBAL = [
+        'site:chequeado.com',
+        'site:colombiacheck.com',
+        'site:saludconlupa.com',
+        'site:maldita.es',
+        'site:newtral.es'
+    ];
+
+    function setLanguage(lang) {
+        currentLang = lang;
+        const data = i18n[lang];
+
+        document.getElementById('btn-lang-es').className = `lang-btn px-2.5 py-1 rounded-md transition ${lang === 'es' ? 'active' : 'text-gray-600 hover:text-gray-900'}`;
+        document.getElementById('btn-lang-cat').className = `lang-btn px-2.5 py-1 rounded-md transition ${lang === 'cat' ? 'active' : 'text-gray-600 hover:text-gray-900'}`;
+
+        document.getElementById('txt-subtitle').innerHTML = data.subtitle;
+        document.getElementById('txt-btn-install').innerHTML = data.btnInstall;
+        document.getElementById('txt-tab-text').innerHTML = data.tabText;
+        document.getElementById('txt-tab-image').innerHTML = data.tabImage;
+        document.getElementById('txt-tab-sources').innerHTML = data.tabSources;
+        document.getElementById('txt-label-text').innerHTML = data.labelText;
+        document.getElementById('text-input').placeholder = data.placeholderText;
+        document.getElementById('txt-btn-paste-1').innerHTML = data.btnPaste;
+        document.getElementById('txt-btn-paste-2').innerHTML = data.btnPaste;
+        document.getElementById('txt-btn-clear-1').innerHTML = data.btnClear;
+        document.getElementById('txt-btn-clear-2').innerHTML = data.btnClear;
+        document.getElementById('txt-try-sample').innerHTML = data.trySample;
+        document.getElementById('txt-sample-1').innerHTML = data.sample1;
+        document.getElementById('txt-sample-2').innerHTML = data.sample2;
+        document.getElementById('txt-btn-main-search').innerHTML = data.btnMainSearch;
+        document.getElementById('txt-btn-news').innerHTML = data.btnNews;
+        document.getElementById('txt-btn-global').innerHTML = data.btnGlobal;
+        document.getElementById('txt-info-how').innerHTML = data.infoHow;
+        document.getElementById('txt-label-img').innerHTML = data.labelImg;
+        document.getElementById('txt-img-subhead').innerHTML = data.imgSubhead;
+        document.getElementById('txt-img-help-title').innerHTML = data.imgHelpTitle;
+        document.getElementById('txt-img-help-body').innerHTML = data.imgHelpBody;
+        document.getElementById('txt-img-help-btn').innerHTML = data.imgHelpBtn;
+        document.getElementById('txt-sources-title').innerHTML = data.sourcesTitle;
+        document.getElementById('txt-project-title').innerHTML = data.projectTitle;
+        document.getElementById('txt-project-desc').innerHTML = data.projectDesc;
+        document.getElementById('txt-project-ref').innerHTML = data.projectRef;
+        document.getElementById('txt-footer-legal').innerHTML = data.footerLegal;
+        document.getElementById('txt-footer-univ').innerHTML = data.footerUniv;
+        document.getElementById('txt-footer-rights').innerHTML = data.footerRights;
+        document.getElementById('txt-modal-title').innerHTML = data.modalTitle;
+        document.getElementById('txt-modal-desc').innerHTML = data.modalDesc;
+        document.getElementById('txt-modal-android-title').innerHTML = data.modalAndroidTitle;
+        document.getElementById('txt-modal-android-desc').innerHTML = data.modalAndroidDesc;
+        document.getElementById('txt-modal-ios-title').innerHTML = data.modalIosTitle;
+        document.getElementById('txt-modal-ios-desc').innerHTML = data.modalIosDesc;
+        document.getElementById('txt-modal-btn').innerHTML = data.modalBtn;
+
+        document.documentElement.lang = lang;
+    }
+
+    function setSampleText(type) {
+        if (samples[type]) {
+            document.getElementById('text-input').value = samples[type][currentLang];
+        }
+    }
+
+    async function pasteClipboard(targetId) {
+        try {
+            if (navigator.clipboard && navigator.clipboard.readText) {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    document.getElementById(targetId).value = text;
                 }
-            } catch (err) {
+            } else {
                 alert(i18n[currentLang].clipboardError);
             }
+        } catch (err) {
+            alert(i18n[currentLang].clipboardError);
+        }
+    }
+
+    function searchMainFactCheck() {
+        searchFactCheckers(currentLang);
+    }
+
+    function switchTab(tabId) {
+        const tabs = ['text-search', 'image-search', 'sources'];
+        tabs.forEach(t => {
+            document.getElementById('sec-' + t).classList.add('hidden');
+            document.getElementById('tab-' + t).classList.remove('active-tab');
+            document.getElementById('tab-' + tabId).classList.add('text-gray-500');
+        });
+
+        document.getElementById('sec-' + tabId).classList.remove('hidden');
+        document.getElementById('tab-' + tabId).classList.add('active-tab');
+        document.getElementById('tab-' + tabId).classList.remove('text-gray-500');
+    }
+
+    function clearInput(id) {
+        document.getElementById(id).value = '';
+    }
+
+    function toggleModal(modalId) {
+        const modal = document.getElementById(modalId);
+        modal.classList.toggle('hidden');
+    }
+
+    function searchFactCheckers(type) {
+        const input = document.getElementById('text-input').value.trim();
+        if (!input) {
+            alert(i18n[currentLang].alertInput);
+            return;
         }
 
-        function searchMainFactCheck() {
-            searchFactCheckers(currentLang);
+        let domainsList = [];
+        if (type === 'es') domainsList = DOMAINS_ES;
+        else if (type === 'cat') domainsList = DOMAINS_CAT;
+        else if (type === 'global') domainsList = DOMAINS_GLOBAL;
+
+        const domainQuery = `(${domainsList.join(' OR ')})`;
+        const fullQuery = `${input} ${domainQuery}`;
+        const targetUrl = `https://www.google.com/search?q=${encodeURIComponent(fullQuery)}`;
+
+        window.open(targetUrl, '_blank');
+    }
+
+    function searchGoogleNews() {
+        const input = document.getElementById('text-input').value.trim();
+        if (!input) {
+            alert(i18n[currentLang].alertNews);
+            return;
+        }
+        const targetUrl = `https://www.google.com/search?q=${encodeURIComponent(input)}&tbm=nws`;
+        window.open(targetUrl, '_blank');
+    }
+
+    function reverseImageSearch(engine) {
+        const imgUrl = document.getElementById('image-url-input').value.trim();
+        
+        if (!imgUrl && engine !== 'google') {
+            alert(i18n[currentLang].alertImg);
+            return;
         }
 
-        function switchTab(tabId) {
-            const tabs = ['text-search', 'image-search', 'sources'];
-            tabs.forEach(t => {
-                document.getElementById('sec-' + t).classList.add('hidden');
-                document.getElementById('tab-' + t).classList.remove('active-tab');
-                document.getElementById('tab-' + t).classList.add('text-gray-500');
-            });
+        let searchUrl = '';
 
-            document.getElementById('sec-' + tabId).classList.remove('hidden');
-            document.getElementById('tab-' + tabId).classList.add('active-tab');
-            document.getElementById('tab-' + tabId).classList.remove('text-gray-500');
+        switch (engine) {
+            case 'google':
+                searchUrl = imgUrl 
+                    ? `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(imgUrl)}`
+                    : 'https://lens.google.com/';
+                break;
+            case 'tineye':
+                searchUrl = `https://tineye.com/search?url=${encodeURIComponent(imgUrl)}`;
+                break;
+            case 'yandex':
+                searchUrl = `https://yandex.com/images/search?rpt=imageview&url=${encodeURIComponent(imgUrl)}`;
+                break;
+            case 'bing':
+                searchUrl = `https://www.bing.com/images/searchbyimage?cbir=sbi&imgurl=${encodeURIComponent(imgUrl)}`;
+                break;
         }
 
-        function clearInput(id) {
-            document.getElementById(id).value = '';
-        }
-
-        function toggleModal(modalId) {
-            const modal = document.getElementById(modalId);
-            modal.classList.toggle('hidden');
-        }
-
-        function searchFactCheckers(type) {
-            const input = document.getElementById('text-input').value.trim();
-            if (!input) {
-                alert(i18n[currentLang].alertInput);
-                return;
-            }
-
-            let domainsList = [];
-            if (type === 'es') domainsList = DOMAINS_ES;
-            else if (type === 'cat') domainsList = DOMAINS_CAT;
-            else if (type === 'global') domainsList = DOMAINS_GLOBAL;
-
-            const domainQuery = `(${domainsList.join(' OR ')})`;
-            const fullQuery = `${input} ${domainQuery}`;
-            const targetUrl = `https://www.google.com/search?q=${encodeURIComponent(fullQuery)}`;
-
-            window.open(targetUrl, '_blank');
-        }
-
-        function searchGoogleNews() {
-            const input = document.getElementById('text-input').value.trim();
-            if (!input) {
-                alert(i18n[currentLang].alertNews);
-                return;
-            }
-            const targetUrl = `https://www.google.com/search?q=${encodeURIComponent(input)}&tbm=nws`;
-            window.open(targetUrl, '_blank');
-        }
-
-        function reverseImageSearch(engine) {
-            const imgUrl = document.getElementById('image-url-input').value.trim();
-            
-            if (!imgUrl && engine !== 'google') {
-                alert(i18n[currentLang].alertImg);
-                return;
-            }
-
-            let searchUrl = '';
-
-            switch (engine) {
-                case 'google':
-                    searchUrl = imgUrl 
-                        ? `https://lens.google.com/uploadbyurl?url=${encodeURIComponent(imgUrl)}`
-                        : 'https://lens.google.com/';
-                    break;
-                case 'tineye':
-                    searchUrl = `https://tineye.com/search?url=${encodeURIComponent(imgUrl)}`;
-                    break;
-                case 'yandex':
-                    searchUrl = `https://yandex.com/images/search?rpt=imageview&url=${encodeURIComponent(imgUrl)}`;
-                    break;
-                case 'bing':
-                    searchUrl = `https://www.bing.com/images/searchbyimage?cbir=sbi&imgurl=${encodeURIComponent(imgUrl)}`;
-                    break;
-            }
-
-            window.open(searchUrl, '_blank');
-        }
-    </script>
-</body>
-</html>
+        window.open(searchUrl, '_blank');
+    }
+</script>
