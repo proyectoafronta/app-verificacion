@@ -4,15 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AFRONTA Fact-Check | Verificador de Noticias e Imágenes</title>
-
-    <!-- PWA y Experiencia App Nativa para iOS / Android -->
+    
+    <!-- Identificador Único de App PWA (Permite instalar múltiples apps independientes en el mismo dominio de GitHub) -->
+    <link rel="manifest" href='data:application/manifest+json,{"name":"AFRONTA Fact-Check","short_name":"AFRONTA","id":"afronta-factcheck-app","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#ffffff","theme_color":"#b91c1c"}'>
+    
+    <!-- Soporte PWA para iOS Safari y Android Chrome -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="AFRONTA Fact-Check">
     <meta name="theme-color" content="#b91c1c">
     <meta name="mobile-web-app-capable" content="yes">
 
-    <!-- Tailwind CSS via CDN -->
+    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- FontAwesome para iconos -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -59,7 +62,7 @@
             </div>
 
             <div class="flex items-center gap-2">
-                <!-- Menú / Selector de Idiomas -->
+                <!-- Selector de Idiomas -->
                 <div class="bg-gray-100 p-1 rounded-lg border border-gray-200 flex text-xs font-medium">
                     <button id="btn-lang-es" onclick="setLanguage('es')" class="lang-btn active px-2.5 py-1 rounded-md btn-interact">ES</button>
                     <button id="btn-lang-cat" onclick="setLanguage('cat')" class="lang-btn px-2.5 py-1 text-gray-600 hover:text-gray-900 rounded-md btn-interact">CAT</button>
@@ -120,10 +123,10 @@
                     </button>
                 </div>
 
-                <!-- Botón Principal de Búsqueda Adaptable por Idioma -->
+                <!-- Botón Principal Adaptable por Idioma -->
                 <div class="mt-5">
                     <button id="btn-main-search" onclick="searchMainFactCheck()" class="w-full bg-gradient-to-r from-red-700 to-red-800 hover:from-red-800 hover:to-red-900 text-white font-bold py-3.5 px-4 rounded-xl shadow-md hover:shadow-lg flex items-center justify-center gap-2.5 btn-interact text-base tracking-wide">
-                        <i class="fa-solid fa-magnifying-glass"></i> <span id="txt-btn-main-search">Buscar en <strong>Verífilaco</strong></span>
+                        <i class="fa-solid fa-magnifying-glass"></i> <span id="txt-btn-main-search">Buscar en <strong>Verifícalo</strong></span>
                     </button>
                 </div>
 
@@ -254,7 +257,7 @@
                     <img src="img/logo-afronta-grafo-uab.png" alt="AFRONTA - GRAFO - UAB" class="logo-img" onerror="this.onerror=null; this.src='https://webs.uab.cat/afronta/wp-content/uploads/sites/112/2023/10/logo-afronta-grafo-uab.png';">
                 </div>
                 
-                <!-- Logo Ministerio de Ciencia e Innovación / Agencia Estatal de Investigación -->
+                <!-- Logo Ministerio de Ciencia e Innovación / AEI -->
                 <div class="text-center flex justify-center">
                     <img src="img/MICINN_Gob_AEI.jpg" alt="Gobierno de España - Ministerio de Ciencia e Innovación - Agencia Estatal de Investigación" class="logo-img" onerror="this.onerror=null; this.src='https://webs.uab.cat/afronta/wp-content/uploads/sites/112/2023/10/MICINN_Gob_AEI.jpg';">
                 </div>
@@ -270,12 +273,12 @@
             <div class="text-center text-[11px] text-gray-500 space-y-1.5">
                 <p id="txt-footer-legal"><strong>Proyecto AFRONTA (PID2022-139502OB-I00)</strong> • Financiado por MCIN / AEI / 10.13039/501100011033</p>
                 <p id="txt-footer-univ">Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)</p>
-                <p id="txt-footer-rights" class="pt-1 text-gray-400">Desarrollado para uso público libre, sin fines comerciales ni recabación de datos personales.</p>
+                <p id="txt-footer-rights" class="pt-1 text-gray-400">Desarrollado para uso público libre, sin fines comerciales ni recopilación de datos personales.</p>
             </div>
         </div>
     </footer>
 
-    <!-- Modal Guía para Instalar como App en Móvil -->
+    <!-- Modal Guía para Instalar como App -->
     <div id="install-modal" class="fixed inset-0 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden transition-opacity">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative border border-gray-100">
             <button onclick="toggleModal('install-modal')" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-sm w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
@@ -305,12 +308,10 @@
         </div>
     </div>
 
-    <!-- Lógica de Funcionamiento en Javascript -->
+    <!-- Javascript -->
     <script>
-        // Estado del idioma actual
         let currentLang = 'es';
 
-        // Ejemplos de prueba rápida
         const samples = {
             vacunas: {
                 es: "Efectos secundarios graves de las vacunas de ARN mensajero",
@@ -322,7 +323,6 @@
             }
         };
 
-        // Diccionario de Traducciones Integrales
         const i18n = {
             es: {
                 subtitle: "Verificador de Noticias e Imágenes • UAB / GRAFO",
@@ -337,7 +337,7 @@
                 trySample: "Prueba rápida:",
                 sample1: "Ejemplo Salud",
                 sample2: "Ejemplo Clima",
-                btnMainSearch: "Buscar en <strong>Verífilaco</strong>",
+                btnMainSearch: "Buscar en <strong>Verifícalo</strong>",
                 btnNews: "Buscar en Google Noticias",
                 btnGlobal: "Verificadores Internacionales (IFCN)",
                 infoHow: "<strong>¿Cómo funciona?</strong> La búsqueda filtrará los resultados únicamente dentro de medios de verificación acreditados e independientes (Maldita.es, Newtral, EFE Verifica, RTVE Verifica, Verificat.cat, etc.).",
@@ -352,7 +352,7 @@
                 projectRef: "Referencia oficial: Proyecto AFRONTA (PID2022-139502OB-I00)",
                 footerLegal: "<strong>Proyecto AFRONTA (PID2022-139502OB-I00)</strong> • Financiado por MCIN / AEI / 10.13039/501100011033",
                 footerUniv: "Grup de Recerca en Antropologia Fonamental i Orientada (GRAFO) • Universitat Autònoma de Barcelona (UAB)",
-                footerRights: "Desarrollado para uso público libre, sin fines comerciales ni recabación de datos personales.",
+                footerRights: "Desarrollado para uso público libre, sin fines comerciales ni recopilación de datos personales.",
                 modalTitle: "<i class='fa-solid fa-download text-red-700'></i> Instalar en el teléfono móvil",
                 modalDesc: "Puede guardar esta herramienta como una aplicación en la pantalla de inicio de su teléfono sin necesidad de tiendas de descarga:",
                 modalAndroidTitle: "<i class='fa-brands fa-android text-green-600 text-base'></i> En Android (Chrome / Firefox):",
@@ -408,7 +408,6 @@
             }
         };
 
-        // Dominios autorizados de fact-checking en español
         const DOMAINS_ES = [
             'site:maldita.es',
             'site:newtral.es',
@@ -418,7 +417,6 @@
             'site:factual.afp.com/espana'
         ];
 
-        // Dominios autorizados en catalán / Catalunya
         const DOMAINS_CAT = [
             'site:verificat.cat',
             'site:maldita.es',
@@ -427,7 +425,6 @@
             'site:rtve.es/noticias/rtve-verifica'
         ];
 
-        // Dominios generales de la red IFCN
         const DOMAINS_GLOBAL = [
             'site:chequeado.com',
             'site:colombiacheck.com',
@@ -436,16 +433,13 @@
             'site:newtral.es'
         ];
 
-        // Cambiar de idioma
         function setLanguage(lang) {
             currentLang = lang;
             const data = i18n[lang];
 
-            // Botones de selección de idioma
             document.getElementById('btn-lang-es').className = `lang-btn px-2.5 py-1 rounded-md transition ${lang === 'es' ? 'active' : 'text-gray-600 hover:text-gray-900'}`;
             document.getElementById('btn-lang-cat').className = `lang-btn px-2.5 py-1 rounded-md transition ${lang === 'cat' ? 'active' : 'text-gray-600 hover:text-gray-900'}`;
 
-            // Actualización dinámica de elementos textuales
             document.getElementById('txt-subtitle').innerHTML = data.subtitle;
             document.getElementById('txt-btn-install').innerHTML = data.btnInstall;
             document.getElementById('txt-tab-text').innerHTML = data.tabText;
@@ -487,14 +481,12 @@
             document.documentElement.lang = lang;
         }
 
-        // Cargar texto de ejemplo de prueba
         function setSampleText(type) {
             if (samples[type]) {
                 document.getElementById('text-input').value = samples[type][currentLang];
             }
         }
 
-        // Leer e insertar texto desde el portapapeles del dispositivo
         async function pasteClipboard(targetId) {
             try {
                 if (navigator.clipboard && navigator.clipboard.readText) {
@@ -510,12 +502,10 @@
             }
         }
 
-        // Búsqueda principal (Verífilaco en ES / Verifica-ho en CAT)
         function searchMainFactCheck() {
             searchFactCheckers(currentLang);
         }
 
-        // Cambiar entre pestañas
         function switchTab(tabId) {
             const tabs = ['text-search', 'image-search', 'sources'];
             tabs.forEach(t => {
@@ -529,18 +519,15 @@
             document.getElementById('tab-' + tabId).classList.remove('text-gray-500');
         }
 
-        // Limpiar cuadro de texto
         function clearInput(id) {
             document.getElementById(id).value = '';
         }
 
-        // Abrir / Cerrar Modal de instalación
         function toggleModal(modalId) {
             const modal = document.getElementById(modalId);
             modal.classList.toggle('hidden');
         }
 
-        // Ejecutar búsqueda restringida a dominios verificadores
         function searchFactCheckers(type) {
             const input = document.getElementById('text-input').value.trim();
             if (!input) {
@@ -560,7 +547,6 @@
             window.open(targetUrl, '_blank');
         }
 
-        // Búsqueda orientada a Google Noticias
         function searchGoogleNews() {
             const input = document.getElementById('text-input').value.trim();
             if (!input) {
@@ -571,7 +557,6 @@
             window.open(targetUrl, '_blank');
         }
 
-        // Búsqueda inversa de imágenes en múltiples motores
         function reverseImageSearch(engine) {
             const imgUrl = document.getElementById('image-url-input').value.trim();
             
